@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Policy learning with the reward model</title>
+<meta name="claude:search" content="Robot policy rollouts in the ManiSkill simulator for the instruction to put everything into the box. The task instruction comes first, then videos of a cloned policy that fails, then videos of the policy after training with the reward model where both objects end in the box. A slider sets the playback speed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%236a3fd6%27/%3E%3Cpath d=%27M7 22l6-6 4 3 8-9%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>Efficient Reward Modeling</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="index.html">Overview</a>
+    <a href="maniskill.html">ManiSkill</a>
+    <a href="policy.html" aria-current="page">Policy learning</a>
+    <a href="real-robot.html">Real robots</a>
+  </nav>
+</div></header>
+
+<div class="title sub"><div class="wrap">
+  <h1>Policy learning</h1>
+  <p class="byline"><span class="instr">“Put everything into the box”</span></p>
+</div></div>
+
+<section class="wrap" style="padding-top:30px">
+  <div class="bar2">
+    <h2 style="margin:0;font-size:22px">Before: cloned policy</h2>
+    <label class="sl" for="speed">Speed <b id="speedOut">1.00×</b><input type="range" id="speed" min="0.25" max="3" step="0.25" value="1"></label>
+  </div>
+  <div class="row two" style="margin-top:16px">
+    <article class="card bad"><div class="ctop"><span class="pill">Failure</span><span class="cnote">objects never touched</span></div>
+      <div class="vid"><video data-auto src="media/policy/n2_start_01.mp4" muted loop playsinline preload="metadata" aria-label="Failure rollout"></video></div></article>
+    <article class="card mid"><div class="ctop"><span class="pill">Suboptimal</span><span class="cnote">one of two in the box</span></div>
+      <div class="vid"><video data-auto src="media/policy/n2_start_00.mp4" muted loop playsinline preload="metadata" aria-label="Suboptimal rollout"></video></div></article>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:36px">
+  <h2 style="font-size:22px;margin-bottom:16px">After: trained with the reward model</h2>
+  <div class="row two">
+    <article class="card good"><div class="ctop"><span class="pill">Success</span><span class="cnote">both in the box at step 177</span></div>
+      <div class="vid"><video data-auto src="media/policy/n2_rmzs_spike_01.mp4" muted loop playsinline preload="metadata" aria-label="Success rollout"></video></div></article>
+    <article class="card good"><div class="ctop"><span class="pill">Success</span><span class="cnote">both in the box at step 169</span></div>
+      <div class="vid"><video data-auto src="media/policy/n2_rmzs_tail_02.mp4" muted loop playsinline preload="metadata" aria-label="Success rollout"></video></div></article>
+  </div>
+  <p class="note">Selected rollouts · ManiSkill, two objects</p>
+</section>
+
+<footer><div class="wrap">
+  <p>Eren Gökmenler · Koç University · <a href="https://github.com/ErenGokmenler">GitHub</a></p>
+</div></footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-robot clips scored by the reward model</title>
+<meta name="claude:search" content="Real-robot videos of the same task ending in success, partial success and failure, shown side by side. Under each clip a chart draws the progress score of our reward model in purple and of Robometer and RoboProgress in grey as the video plays. A slider sets the playback speed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%236a3fd6%27/%3E%3Cpath d=%27M7 22l6-6 4 3 8-9%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-cards="real">
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>Efficient Reward Modeling</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="index.html">Overview</a>
+    <a href="maniskill.html">ManiSkill</a>
+    <a href="policy.html">Policy learning</a>
+    <a href="real-robot.html" aria-current="page">Real robots</a>
+  </nav>
+</div></header>
+
+<div class="title sub"><div class="wrap">
+  <h1>Real robots</h1>
+</div></div>
+
+<section class="wrap" style="padding-top:30px">
+  <div class="bar2">
+    <div class="key"><span><i class="sw ours"></i>Ours</span><span><i class="sw rbm"></i>Robometer-4B</span><span><i class="sw rp"></i>RoboProgress-4B</span></div>
+    <label class="sl" for="speed">Speed <b id="speedOut">1.00×</b><input type="range" id="speed" min="0.25" max="3" step="0.25" value="1"></label>
+  </div>
+  <div id="cards"></div>
+  <p class="note">Selected examples · clips held out from training · dots: the 8 scored frames</p>
+</section>
+
+<footer><div class="wrap">
+  <p>Eren Gökmenler · Koç University · <a href="https://github.com/ErenGokmenler">GitHub</a></p>
+</div></footer>
+
+<script src="data/real.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

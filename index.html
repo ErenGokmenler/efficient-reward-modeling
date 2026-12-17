@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Efficient Reward Modeling for General Purpose Robotic Manipulation</title>
+<meta name="claude:search" content="Project page for a compact reward model for robot manipulation. A diagram shows eight video frames and an instruction going in and eight progress scores coming out. Below are a player for RVM feature clusters and a SteerViT heatmap and cluster viewer with good and okay example datasets and a prompt picker. Links lead to ManiSkill, policy learning and real-robot result pages.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%236a3fd6%27/%3E%3Cpath d=%27M7 22l6-6 4 3 8-9%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>Efficient Reward Modeling</a>
+  <nav class="nav" aria-label="Pages">
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="maniskill.html">ManiSkill</a>
+    <a href="policy.html">Policy learning</a>
+    <a href="real-robot.html">Real robots</a>
+  </nav>
+</div></header>
+
+<div class="title"><div class="wrap">
+  <h1>Efficient Reward Modeling for General Purpose Robotic Manipulation</h1>
+  <p class="byline"><b>Eren Gökmenler</b> <span>· Koç University</span></p>
+  <div class="btns">
+    <a class="btn primary" href="https://github.com/ErenGokmenler">GitHub</a>
+    <a class="btn" href="maniskill.html">ManiSkill</a>
+    <a class="btn" href="policy.html">Policy learning</a>
+    <a class="btn" href="real-robot.html">Real robots</a>
+  </div>
+</div></div>
+
+<section class="wrap" id="overview">
+  <h2>Overview</h2>
+  <div class="pipe" id="pipe">
+    <div>
+      <p class="io">Video <span>8 frames</span></p>
+      <div class="film" role="img" aria-label="Eight frames of a robot arm putting a blue cup into a sink">
+        <div class="th" style="background-position:0.0000% 0"><b>1</b></div>
+        <div class="th" style="background-position:14.2857% 0"><b>2</b></div>
+        <div class="th" style="background-position:28.5714% 0"><b>3</b></div>
+        <div class="th" style="background-position:42.8571% 0"><b>4</b></div>
+        <div class="th" style="background-position:57.1429% 0"><b>5</b></div>
+        <div class="th" style="background-position:71.4286% 0"><b>6</b></div>
+        <div class="th" style="background-position:85.7143% 0"><b>7</b></div>
+        <div class="th" style="background-position:100.0000% 0"><b>8</b></div>
+      </div>
+      <p class="io">Instruction</p>
+      <span class="instr">“Put blue cup in sink”</span>
+    </div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div class="model"><strong>Reward model</strong></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div>
+      <p class="io">Task progress <span>8 scores</span></p>
+      <div class="bars" role="img" aria-label="Eight progress scores rising from 0.22 at the first frame to 0.81 at the last">
+        <div class="bar on"><span class="v">0.21</span><i style="--v:0.215"></i><b>1</b></div>
+        <div class="bar on"><span class="v">0.23</span><i style="--v:0.232"></i><b>2</b></div>
+        <div class="bar on"><span class="v">0.28</span><i style="--v:0.278"></i><b>3</b></div>
+        <div class="bar on"><span class="v">0.40</span><i style="--v:0.395"></i><b>4</b></div>
+        <div class="bar on"><span class="v">0.39</span><i style="--v:0.393"></i><b>5</b></div>
+        <div class="bar on"><span class="v">0.49</span><i style="--v:0.488"></i><b>6</b></div>
+        <div class="bar on"><span class="v">0.69</span><i style="--v:0.688"></i><b>7</b></div>
+        <div class="bar on"><span class="v">0.81</span><i style="--v:0.809"></i><b>8</b></div>
+      </div>
+      <div class="axis"><span>0 = not started</span><span>1 = done</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="representation">
+  <h2>Vision-centric representation</h2>
+  <p class="lead">K-means on RVM patch features.</p>
+  <div data-fp>
+    <div class="panels two">
+      <figure><div class="tile" data-strip style="background-image:url('img/rvm/frames.jpg')"></div><figcaption><b>Input</b></figcaption></figure>
+      <figure><div class="tile" data-strip style="background-image:url('img/rvm/clusters.jpg')"></div><figcaption><b>Feature clusters</b></figcaption></figure>
+    </div>
+    <div class="fpc">
+      <button class="play" type="button" data-play aria-label="Pause"></button>
+      <label class="sl" for="rvmFrame">Frame <b data-frame-out>1 / 8</b><input type="range" id="rvmFrame" data-frame min="0" max="7" step="1" value="0"></label>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="steering">
+  <h2>Language steering</h2>
+  <p class="lead">SteerViT heatmap and patch-feature clusters for a text prompt.</p>
+  <div id="steerBox">
+    <div id="svPicker"></div>
+    <p class="ctl" id="svPromptLabel">Prompt</p>
+    <div class="chips" id="svChips" role="group" aria-labelledby="svPromptLabel"></div>
+    <div class="panels three">
+      <figure><div class="tile" data-strip id="svIn"></div><figcaption><b>Input</b></figcaption></figure>
+      <figure><div class="tile" data-strip id="svHeat"></div><figcaption><b>Heatmap</b></figcaption></figure>
+      <figure><div class="tile" data-strip id="svKm"></div><figcaption><b>Feature clusters</b></figcaption></figure>
+    </div>
+    <div class="fpc">
+      <button class="play" type="button" data-play aria-label="Pause"></button>
+      <label class="sl" for="svFrame">Frame <b data-frame-out>1 / 8</b><input type="range" id="svFrame" data-frame min="0" max="7" step="1" value="0"></label>
+      <span class="scale">low<i></i>high</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="results">
+  <h2>Results</h2>
+  <div class="more">
+    <a class="mcard" href="maniskill.html"><b>ManiSkill</b><span>Success, suboptimal, failure</span><em>Open →</em></a>
+    <a class="mcard" href="policy.html"><b>Policy learning</b><span>Before and after the reward model</span><em>Open →</em></a>
+    <a class="mcard" href="real-robot.html"><b>Real robots</b><span>Success, suboptimal, failure</span><em>Open →</em></a>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <p>Eren Gökmenler · Koç University · <a href="https://github.com/ErenGokmenler">GitHub</a></p>
+  <p>SteerViT: Ruthardt et al., <a href="https://arxiv.org/abs/2604.02327">Steerable Visual Representations</a></p>
+</div></footer>
+
+<script src="data/steer.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
