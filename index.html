@@ -71,6 +71,45 @@
   </div>
 </section>
 
+<section class="wrap" id="story">
+  <h2>Same task, three endings</h2>
+  <div class="tabs" id="stTabs" role="group" aria-label="Ending"></div>
+  <div class="stcard" id="stCard">
+    <div>
+      <div class="vid" style="aspect-ratio:4/3"><video id="stVideo" muted playsinline preload="auto" aria-label="Robot clip"></video><span class="spd">×0.5</span></div>
+      <p class="stcap">“Put blue cup in sink”</p>
+    </div>
+    <div class="stchart">
+      <div class="sthead"><h3>Predicted progress</h3><div class="key" id="stKey"></div></div>
+      <div class="chart" id="stChart"></div>
+    </div>
+    <div class="call" id="stCall"></div>
+    <div class="stctl">
+      <button class="rb" type="button" id="stPlay" aria-label="Pause"></button>
+      <button class="rb" type="button" id="stNext" aria-label="Next ending"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l9-7zM16 5h2.5v14H16z"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="model">
+  <h2>Model</h2>
+  <div class="archscroll"><div class="arch" id="arch" role="img" aria-label="Architecture: each of 8 video frames is encoded by SteerViT once per text prompt (instruction, two objects, gripper); a progress head turns the features into 8 progress scores.">
+      <div class="band"><span class="alab">Video</span><div class="th af" style="background-position:0.0000% 0"><b>1</b></div><div class="th af" style="background-position:14.2857% 0"><b>2</b></div><div class="th af" style="background-position:28.5714% 0"><b>3</b></div><div class="th af" style="background-position:42.8571% 0"><b>4</b></div><div class="th af" style="background-position:57.1429% 0"><b>5</b></div><div class="th af" style="background-position:71.4286% 0"><b>6</b></div><div class="th af" style="background-position:85.7143% 0"><b>7</b></div><div class="th af" style="background-position:100.0000% 0"><b>8</b></div></div>
+      <div class="band"><span></span><div class="ac c1 on" data-t="0"></div><div class="ac c1 on" data-t="1"></div><div class="ac c1 on" data-t="2"></div><div class="ac c1 on" data-t="3"></div><div class="ac c1 on" data-t="4"></div><div class="ac c1 on" data-t="5"></div><div class="ac c1 on" data-t="6"></div><div class="ac c1 on" data-t="7"></div></div>
+      <div class="enc">
+        <div class="band"><span class="alab">Text prompts</span><p class="enct">SteerViT encoder <span>text-steered DINOv2-B, one pass per frame and prompt</span></p></div>
+        <div class="band"><span class="ap p1">Instruction</span><div class="cell on p1" data-t="0" style="--r:0"></div><div class="cell on p1" data-t="1" style="--r:0"></div><div class="cell on p1" data-t="2" style="--r:0"></div><div class="cell on p1" data-t="3" style="--r:0"></div><div class="cell on p1" data-t="4" style="--r:0"></div><div class="cell on p1" data-t="5" style="--r:0"></div><div class="cell on p1" data-t="6" style="--r:0"></div><div class="cell on p1" data-t="7" style="--r:0"></div></div>
+        <div class="band"><span class="ap p2">Object 1</span><div class="cell on p2" data-t="0" style="--r:1"></div><div class="cell on p2" data-t="1" style="--r:1"></div><div class="cell on p2" data-t="2" style="--r:1"></div><div class="cell on p2" data-t="3" style="--r:1"></div><div class="cell on p2" data-t="4" style="--r:1"></div><div class="cell on p2" data-t="5" style="--r:1"></div><div class="cell on p2" data-t="6" style="--r:1"></div><div class="cell on p2" data-t="7" style="--r:1"></div></div>
+        <div class="band"><span class="ap p3">Object 2</span><div class="cell on p3" data-t="0" style="--r:2"></div><div class="cell on p3" data-t="1" style="--r:2"></div><div class="cell on p3" data-t="2" style="--r:2"></div><div class="cell on p3" data-t="3" style="--r:2"></div><div class="cell on p3" data-t="4" style="--r:2"></div><div class="cell on p3" data-t="5" style="--r:2"></div><div class="cell on p3" data-t="6" style="--r:2"></div><div class="cell on p3" data-t="7" style="--r:2"></div></div>
+        <div class="band"><span class="ap p4">Gripper</span><div class="cell on p4" data-t="0" style="--r:3"></div><div class="cell on p4" data-t="1" style="--r:3"></div><div class="cell on p4" data-t="2" style="--r:3"></div><div class="cell on p4" data-t="3" style="--r:3"></div><div class="cell on p4" data-t="4" style="--r:3"></div><div class="cell on p4" data-t="5" style="--r:3"></div><div class="cell on p4" data-t="6" style="--r:3"></div><div class="cell on p4" data-t="7" style="--r:3"></div></div>
+      </div>
+      <div class="band"><span></span><div class="ac c2 on" data-t="0"></div><div class="ac c2 on" data-t="1"></div><div class="ac c2 on" data-t="2"></div><div class="ac c2 on" data-t="3"></div><div class="ac c2 on" data-t="4"></div><div class="ac c2 on" data-t="5"></div><div class="ac c2 on" data-t="6"></div><div class="ac c2 on" data-t="7"></div></div>
+      <div class="band"><span></span><div class="ahead">Progress head</div></div>
+      <div class="band"><span></span><div class="ac c3 on" data-t="0"></div><div class="ac c3 on" data-t="1"></div><div class="ac c3 on" data-t="2"></div><div class="ac c3 on" data-t="3"></div><div class="ac c3 on" data-t="4"></div><div class="ac c3 on" data-t="5"></div><div class="ac c3 on" data-t="6"></div><div class="ac c3 on" data-t="7"></div></div>
+      <div class="band abars"><span class="alab">Progress</span><div class="bar on"><span class="v">0.21</span><i style="--v:0.215"></i><b>1</b></div><div class="bar on"><span class="v">0.23</span><i style="--v:0.232"></i><b>2</b></div><div class="bar on"><span class="v">0.28</span><i style="--v:0.278"></i><b>3</b></div><div class="bar on"><span class="v">0.40</span><i style="--v:0.395"></i><b>4</b></div><div class="bar on"><span class="v">0.39</span><i style="--v:0.393"></i><b>5</b></div><div class="bar on"><span class="v">0.49</span><i style="--v:0.488"></i><b>6</b></div><div class="bar on"><span class="v">0.69</span><i style="--v:0.688"></i><b>7</b></div><div class="bar on"><span class="v">0.81</span><i style="--v:0.809"></i><b>8</b></div></div>
+  </div></div>
+</section>
+
 <section class="wrap" id="representation">
   <h2>Vision-centric representation</h2>
   <p class="lead">K-means on RVM patch features.</p>
@@ -121,6 +160,7 @@
 </div></footer>
 
 <script src="data/steer.js"></script>
+<script src="data/real.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

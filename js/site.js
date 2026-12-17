@@ -40,6 +40,99 @@
     }, 700);
   }
 
+  /* ---- story panel: plays one clip per tab at half speed, draws the chart with it, then shows the takeaway ---- */
+  function story(root, data) {
+    if (!root || !data) return;
+    const row = data.rows[0], video = $("#stVideo"), tabs = $("#stTabs"), chart = $("#stChart"), call = $("#stCall"), key = $("#stKey"), playBtn = $("#stPlay");
+    const NAME = { ours: "Ours", rbm: "Robometer-4B", rp: "RoboProgress-4B" };
+    const end = (c, k) => c.s[k].a[c.s[k].a.length - 1].toFixed(2);
+    const SC = [
+      { tab: "Success", keys: ["ours"], text: c => `<b>Success</b>The cup reaches the sink. Our score climbs to <em>${end(c, "ours")}</em>.` },
+      { tab: "Suboptimal", keys: ["rp", "rbm", "ours"], mark: { t: 27, label: "cup lands outside the sink" },
+        text: c => `<b>Suboptimal</b>Our score drops to <em>${end(c, "ours")}</em>. The 4B models end at <span class="r">${end(c, "rbm")}</span> and <span class="y">${end(c, "rp")}</span>.` },
+      { tab: "Failure", keys: ["rp", "rbm", "ours"],
+        text: c => `<b>Failure</b>The cup is never picked up. Our score stays at <em>${end(c, "ours")}</em>. Robometer-4B ends at <span class="r">${end(c, "rbm")}</span>.` }
+    ];
+    const RATE = 0.5, HOLD = 4500, CW = 440, CH = 270, L = 34, R = 50, T = 14, B = 30, PW = CW - L - R, PH = CH - T - B;
+    let idx = 0, phase = "play", userPaused = REDUCED, visible = true, held = 0, lastTs = 0, rect = null, markEl = null, n = 31;
+    function draw(c, sc) {
+      n = c.s.ours.a.length - 1;
+      const x = t => L + PW * t / n, y = v => T + PH * (1 - Math.min(1, Math.max(0, v)));
+      let s = `<svg viewBox="0 0 ${CW} ${CH}" role="img" aria-label="Predicted progress over the clip, from 0 to 1">`;
+      for (const v of [0, 0.5, 1]) s += `<line class="grid" x1="${L}" x2="${CW - R}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`;
+      s += `<text class="tick" x="${L}" y="${CH - 9}">time</text>`;
+      if (sc.mark) s += `<g class="mark"><line class="mline" x1="${x(sc.mark.t)}" x2="${x(sc.mark.t)}" y1="${T}" y2="${T + PH}"/><text class="mtext" x="${CW - R + 44}" y="${CH - 9}" text-anchor="end">${esc(sc.mark.label)}</text></g>`;
+      s += `<clipPath id="stClip"><rect x="0" y="0" width="${CW}" height="${CH}"/></clipPath><g clip-path="url(#stClip)">`;
+      for (const k of sc.keys) { const a = c.s[k].a; let d = ""; for (let t = 0; t < a.length; t++) d += (t ? "L" : "M") + x(t).toFixed(1) + " " + y(a[t]).toFixed(1); s += `<path class="ln ${k}" d="${d}"/>`; }
+      c.s.ours.p.forEach((v, i) => { s += `<circle class="dot" cx="${x(c.t8[i]).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.4"/>`; });
+      s += "</g>";
+      const labs = sc.keys.map(k => ({ k, v: c.s[k].a[n], y: y(c.s[k].a[n]) + 4 })).sort((a, b) => a.y - b.y);   /* end values, kept 14px apart */
+      for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 14) labs[i].y = labs[i - 1].y + 14;
+      for (const l of labs) s += `<text class="end ${l.k}" x="${x(n) + 8}" y="${l.y.toFixed(1)}">${l.v.toFixed(2)}</text>`;
+      chart.innerHTML = s + "</svg>";
+      rect = $("clipPath rect", chart); markEl = $(".mark", chart);
+      key.innerHTML = sc.keys.slice().reverse().map(k => `<span><i class="sw ${k}"></i>${NAME[k]}</span>`).join("");
+    }
+    function ui() {
+      const playing = !userPaused;
+      playBtn.innerHTML = playing ? PAUSE : PLAY; playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+      $$("button", tabs).forEach((b, i) => b.setAttribute("aria-pressed", i === idx));
+    }
+    function go(i) {
+      idx = (i + SC.length) % SC.length; phase = "play"; held = 0;
+      const c = row.cards[idx], sc = SC[idx];
+      root.classList.toggle("done", REDUCED);
+      draw(c, sc); call.innerHTML = sc.text(c);
+      video.src = c.v; video.load();
+      if (REDUCED) { video.controls = true; phase = "hold"; }
+      else if (!userPaused && visible) video.play().catch(() => {});
+      ui();
+    }
+    SC.forEach((sc, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.textContent = sc.tab; b.addEventListener("click", () => go(i)); tabs.append(b); });
+    video.addEventListener("loadedmetadata", () => { video.defaultPlaybackRate = RATE; video.playbackRate = RATE; });
+    video.addEventListener("ended", () => { if (REDUCED) return; phase = "hold"; held = 0; root.classList.add("done"); });
+    playBtn.addEventListener("click", () => {
+      userPaused = !userPaused;
+      if (phase === "play") { if (userPaused) video.pause(); else video.play().catch(() => {}); }
+      ui();
+    });
+    $("#stNext").addEventListener("click", () => go(idx + 1));
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => {
+      visible = es[0].isIntersecting;
+      if (REDUCED || phase !== "play" || userPaused) return;
+      if (visible) video.play().catch(() => {}); else video.pause();
+    }, { threshold: 0.25 }).observe(root);
+    function frame(ts) {
+      const dt = lastTs ? ts - lastTs : 0; lastTs = ts;
+      const dur = video.duration, ok = isFinite(dur) && dur > 0;
+      const f = REDUCED || phase === "hold" ? 1 : ok ? Math.min(1, video.currentTime / Math.max(0.001, dur - 1 / 60)) : 0;
+      if (rect) rect.setAttribute("width", (L + PW * f + (f >= 1 ? R : 0)).toFixed(1));
+      if (markEl) markEl.classList.toggle("on", f * n >= SC[idx].mark.t);
+      if (!REDUCED) {
+        if (phase === "hold" && !userPaused && visible) { held += dt; if (held >= HOLD) go(idx + 1); }
+        const playMs = ok ? dur / RATE * 1000 : 8000, total = playMs + HOLD;
+        const b = $$("button", tabs)[idx]; if (b) b.style.setProperty("--prog", ((phase === "hold" ? playMs + held : f * playMs) / total).toFixed(3));
+      }
+      requestAnimationFrame(frame);
+    }
+    go(0); requestAnimationFrame(frame);
+  }
+
+  /* ---- architecture figure: one column per frame lights up from the frame down to its score ---- */
+  function arch(root) {
+    if (!root || REDUCED) return;
+    const fr = $$(".af", root), bars = $$(".bar", root), cells = $$(".cell", root), conns = $$(".ac", root), head = $(".ahead", root);
+    let k = 9;
+    setInterval(() => {
+      k = (k + 1) % 12;
+      fr.forEach((e, i) => e.classList.toggle("now", i === k));
+      cells.forEach(e => { const i = +e.dataset.t; e.classList.toggle("on", k >= 8 || i <= k); e.classList.toggle("now", i === k); });
+      conns.forEach(e => e.classList.toggle("on", k >= 8 || +e.dataset.t <= k));
+      bars.forEach((b, i) => b.classList.toggle("on", k >= 8 || i <= k));
+      if (k < 8) { head.classList.remove("tick"); void head.offsetWidth; head.classList.add("tick"); }
+    }, 750);
+  }
+
   /* ---- SteerViT explorer: pick a dataset and a prompt, see heatmap and clusters side by side ---- */
   function steer(root, clips) {
     if (!root) return;
@@ -160,6 +253,8 @@
   document.addEventListener("DOMContentLoaded", () => {
     const RM = window.RM || {};
     pipeline($("#pipe"));
+    arch($("#arch"));
+    story($("#stCard"), RM.real);
     $$("[data-fp]").forEach(framePlayer);
     steer($("#steerBox"), RM.steer || []);
     buildCards($("#cards"), RM[document.body.dataset.cards]);
